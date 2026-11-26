@@ -97,6 +97,7 @@
     # Ebitengiene deps
     gcc
 
+    prismlauncher
     discord
     (pkgs.writeShellScriptBin "liu-vpn" ''
       HOST="remote.edu.liu.se:443"
@@ -116,7 +117,16 @@
   documentation.doc.enable = false;
 
   # programs.wofi.enable = true;
-  programs.nix-ld.enable = true;
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      glib nss nspr atk at-spi2-atk cups dbus gtk3 pango cairo
+      libdrm mesa expat libxkbcommon alsa-lib
+      xorg.libX11 xorg.libXcomposite xorg.libXdamage xorg.libXext
+      xorg.libXfixes xorg.libXrandr xorg.libxcb
+    ];
+  };
+
 
   services.fprintd = {
     enable = true;
