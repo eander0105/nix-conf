@@ -33,6 +33,30 @@
     networkmanager = {
       enable = true;
       appendNameservers = [ "8.8.8.8" ];
+
+      # LiU eduroam. The password is not stored here: password-flags = 1
+      # makes NetworkManager ask for it (GNOME saves it in the keyring).
+      ensureProfiles.profiles.eduroam = {
+        connection = {
+          id = "eduroam";
+          type = "wifi";
+        };
+        wifi = {
+          ssid = "eduroam";
+          mode = "infrastructure";
+        };
+        wifi-security.key-mgmt = "wpa-eap";
+        "802-1x" = {
+          eap = "peap";
+          phase2-auth = "mschapv2";
+          identity = "emin344@liu.se";
+          ca-cert = "/etc/eduroam/liu-ad-root-ca.pem";
+          domain-suffix-match = "eduroam.liu.se";
+          password-flags = 1;
+        };
+        ipv4.method = "auto";
+        ipv6.method = "auto";
+      };
     };
 
     # wireless.enable = true;
@@ -40,6 +64,9 @@
       127.0.0.1 nixos castor
     '';
   };
+
+  # LiU AD Root CA (sha256 2B:54:19:60:...:44:62:6C), from pki.ad.liu.se
+  environment.etc."eduroam/liu-ad-root-ca.pem".source = ./liu-ad-root-ca.pem;
 
   time.timeZone = "Europe/Stockholm";
 
@@ -97,6 +124,8 @@
     # Ebitengiene deps
     gcc
 
+    rustdesk-flutter
+
     prismlauncher
     discord
     (pkgs.writeShellScriptBin "liu-vpn" ''
@@ -126,7 +155,6 @@
       xorg.libXfixes xorg.libXrandr xorg.libxcb
     ];
   };
-
 
   services.fprintd = {
     enable = true;

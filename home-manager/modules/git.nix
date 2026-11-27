@@ -31,4 +31,9 @@
       push = { autoSetupRemote = true; };
     };
   };
+
+  programs.gh = {
+    enable = true;
+    settings.git_protocol = "ssh";  # you already push over SSH
+  };
 }
